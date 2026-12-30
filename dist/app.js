@@ -113,7 +113,7 @@ function projectView(i){
    const b=document.createElement('button');
    b.setAttribute('aria-label',p.names?.[n]||(loop(n)?tr('Анимация ','Animation '):tr('Изображение ','Image '))+(n+1));
    if(!social){
-    const img=new Image();img.fetchPriority='low';img.src=preview(p,n,'thumb');img.alt='';b.append(img);
+    const img=new Image();img.fetchPriority='low';img.alt='';b.append(img);
     if(loop(n))b.className='clipThumb'
    }
    b.onclick=()=>switchPage(n);strip.append(b)
@@ -140,7 +140,7 @@ function projectView(i){
    img.src=preview(p,pos);img.alt=p.title+(p.nda?' [NDA]':'')+tr(', изображение ',', image ')+(pos+1);
    img.className=p.id==='luu'&&asset(pos)===3?'onPaper':''
   }
-  prepareNeighbors();
+  if(d.open)prepareNeighbors();
   $('#project output').textContent=(pos+1)+' / '+p.count;
   [...strip.children].forEach((b,j)=>b.setAttribute('aria-current',j===pos));
   const active=strip.children[pos];
@@ -170,7 +170,13 @@ function projectView(i){
   if(movie){movie.pause();movie.removeAttribute('src');movie.load()}
   d.onkeydown=null;$('#project').replaceChildren()
  },{once:true});
- if(!board)switchPage(0);d.showModal();d.scrollTop=0
+ if(!board){
+  // Queue the visible slide before thumbnails can occupy every connection.
+  switchPage(0);
+  strip.querySelectorAll('img').forEach((img,n)=>img.src=preview(p,n,'thumb'));
+  prepareNeighbors()
+ }
+ d.showModal();d.scrollTop=0
 }
 $$('dialog').forEach(d=>{
  d.querySelector('.close').onclick=()=>d.close();
