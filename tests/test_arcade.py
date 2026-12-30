@@ -54,6 +54,16 @@ class ArcadeTest(unittest.TestCase):
         self.assertEqual(self.client.get("/", base_url="https://polincreative.click").status_code, 200)
         self.assertEqual(self.client.get("/", base_url="https://unknown.invalid").status_code, 400)
 
+    def test_preview_cache(self):
+        for path in ("sm/energy-1", "lg/rihanna-1", "thumb/luu-20"):
+            url = "/assets/cases/preview/" + path + ".webp?v=1"
+            with self.client.get(url) as response:
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.mimetype, "image/webp")
+                self.assertEqual(response.cache_control.max_age, 604800)
+        self.assertTrue(self.client.get("/api/progress?v=1").cache_control.no_store)
+        self.assertFalse(self.client.get("/assets/cases/preview/missing.webp?v=1").cache_control.public)
+
     def test_frontend(self):
         self.assertEqual(self.client.get("/api/health").json, {"status": "ok"})
         for url in ("/", "/index.html"):

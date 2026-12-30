@@ -19,6 +19,11 @@ function caseAsset(key){
  if(key.startsWith('luu-'))return url+'?v=10';
  return /^(jasmine|reels)-/.test(key)?url+'?v=21':url
 }
+const saveData=navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType);
+function preview(p,n,size=(!saveData&&devicePixelRatio>1.3?'lg':'sm')){
+ const id=p.order?.[n]??n;
+ return 'assets/cases/preview/'+size+'/'+p.id+'-'+id+'.webp?v=1'
+}
 function projectTitle(p){
  return p.nda?p.title+'&nbsp;<small class="ndaMark">[NDA]</small>':p.title
 }
@@ -37,6 +42,14 @@ projects.forEach((p,i)=>{
  const b=document.createElement('button');b.className='project';
  b.innerHTML='<div class="media" style="background-color:'+(p.bg||'#e6ebf1')+'"><img loading="lazy" decoding="async" alt="" style="object-position:'+p.pos+';object-fit:'+p.fit+'">'+(p.video?'<i aria-hidden="true">▶</i>':'')+'</div><b>'+projectTitle(p)+'</b><span>'+p.category+'</span>';
  b.querySelector('img').src=caseAsset(p.id+'-cover.webp');
+ if(!saveData&&p.id!=='bear'){
+  let timer;
+  b.onpointerenter=e=>{
+   if(e.pointerType!=='mouse')return;
+   timer=setTimeout(()=>{const img=new Image();img.fetchPriority='low';img.src=preview(p,0)},120)
+  };
+  b.onpointerleave=()=>clearTimeout(timer)
+ }
  b.onclick=()=>projectView(i);$('#grid').append(b)
 });
 const zoomIcon='<svg><use href="#zoom"/></svg>';
@@ -44,7 +57,14 @@ const photo=$('#photo'),big=$('#enlarge');
 function zoomPhoto(img){
  big.classList.remove('large');big.firstChild.src=img.src;big.firstChild.alt=img.alt;
  big.firstChild.className=img.className;
- photo.showModal();photo.scrollTo(0,0)
+ photo.showModal();photo.scrollTo(0,0);
+ if(img.dataset.full){
+  const full=new Image(),current=img.src;
+  full.src=img.dataset.full;
+  full.decode().then(()=>{
+   if(photo.open&&big.firstChild.src===current)big.firstChild.src=full.src
+  }).catch(()=>{})
+ }
 }
 big.onclick=e=>{
  const r=big.firstChild.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
@@ -63,7 +83,22 @@ function projectView(i){
  const media=board?'<div class="sizes"></div>':(social?postHead:'')+'<div class="zoomWrap">'+visual+'</div>'+navigation+(p.video?'<div class="movieInfo"><strong></strong></div>':'');
  $('#project').innerHTML='<h2>'+projectTitle(p)+'</h2><div class="projectBody"><div class="visual">'+media+'</div><aside><p class="description"></p>'+links(p.links)+'</aside></div>';
  $('#project .description').textContent=p.desc;
- const strip=$('.filmstrip'),wrap=$('.zoomWrap'),movie=$('#project video'),slide=$('.slide');
+ const strip=$('.filmstrip'),movie=$('#project video'),slide=$('.slide');
+ const prepared=new Map();
+ function prepareNeighbors(){
+  if(saveData)return;
+  // Keep adjacent frames decoded while the dialog is open. Never preload video streams.
+  const nearby=new Set([1,2,-1].map(delta=>(pos+delta+p.count)%p.count));
+  nearby.delete(pos);
+  for(const n of prepared.keys())if(!nearby.has(n))prepared.delete(n);
+  for(const n of nearby){
+   if(prepared.has(n))continue;
+   const img=new Image();
+   img.fetchPriority='low';img.src=preview(p,n);
+   prepared.set(n,img);
+   img.decode().catch(()=>{})
+  }
+ }
  let pos=0;
  if(board){
   const labels=arcadeEnglish?['Banner · 1.91:1','Post · 4:5','Story · 9:16','Square · 1:1']:['Баннер · 1,91:1','Пост · 4:5','История · 9:16','Квадрат · 1:1'];
@@ -78,7 +113,7 @@ function projectView(i){
    const b=document.createElement('button');
    b.setAttribute('aria-label',p.names?.[n]||(loop(n)?tr('Анимация ','Animation '):tr('Изображение ','Image '))+(n+1));
    if(!social){
-    const img=new Image();img.src=file(n);img.alt='';b.append(img);
+    const img=new Image();img.fetchPriority='low';img.src=preview(p,n,'thumb');img.alt='';b.append(img);
     if(loop(n))b.className='clipThumb'
    }
    b.onclick=()=>switchPage(n);strip.append(b)
@@ -92,7 +127,7 @@ function projectView(i){
   if(movie){movie.pause();movie.hidden=!showFilm}
   if(slide)slide.hidden=showFilm;
   if(showFilm){
-   movie.poster=file(pos);movie.src=file(pos,'webm');
+   movie.poster=preview(p,pos);movie.src=file(pos,'webm');
    movie.setAttribute('aria-label',p.names?.[pos]||p.title+tr(', анимация ',', animation ')+(pos+1));
    if(isLoop){
     movie.muted=true;movie.loop=true;
@@ -100,9 +135,12 @@ function projectView(i){
    }else $('.movieInfo strong').textContent=p.names[pos]
   }else{
    const img=slide.querySelector('img');
-   img.src=file(pos);img.alt=p.title+(p.nda?' [NDA]':'')+tr(', изображение ',', image ')+(pos+1);
+   img.fetchPriority='high';img.dataset.full=file(pos);
+   img.onerror=()=>{img.onerror=null;img.src=img.dataset.full};
+   img.src=preview(p,pos);img.alt=p.title+(p.nda?' [NDA]':'')+tr(', изображение ',', image ')+(pos+1);
    img.className=p.id==='luu'&&asset(pos)===3?'onPaper':''
   }
+  prepareNeighbors();
   $('#project output').textContent=(pos+1)+' / '+p.count;
   [...strip.children].forEach((b,j)=>b.setAttribute('aria-current',j===pos));
   const active=strip.children[pos];
@@ -128,6 +166,7 @@ function projectView(i){
   }
  };
  d.addEventListener('close',()=>{
+  prepared.clear();
   if(movie){movie.pause();movie.removeAttribute('src');movie.load()}
   d.onkeydown=null;$('#project').replaceChildren()
  },{once:true});

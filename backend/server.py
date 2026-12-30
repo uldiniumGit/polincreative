@@ -75,6 +75,9 @@ def create_app(database=None):
     def headers(response):
         if request.path.startswith("/api/"):
             response.cache_control.no_store = True
+        elif (request.path.startswith("/assets/cases/preview/")
+              and response.status_code in (200, 206, 304) and request.args.get("v")):
+            response.headers["Cache-Control"] = "public, max-age=604800"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
