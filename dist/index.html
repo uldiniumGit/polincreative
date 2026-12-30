@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0812">
+<meta name="description" content="Полина Загоскина, дизайнерка и классная девчонка. Айдентика, мерч и рекламные кампании в интерактивном зале игровых автоматов.">
+<title>Полина Загоскина · Игровой зал</title>
+<link rel="icon" href="assets/mark.svg?v=10">
+<link rel="preload" as="image" href="assets/studio.webp?v=13">
+<link rel="preload" href="vendor/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="mechanism.css?v=19">
+<link rel="stylesheet" href="studio.css?v=21">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="language.js?v=19"></script>
+<script defer src="content.js?v=21"></script>
+<script defer src="ink.js?v=19"></script>
+<script defer src="hall.js?v=19"></script>
+<script defer src="toys.js?v=19"></script>
+<script defer src="cards.js?v=19"></script>
+<script defer src="audio.js?v=19"></script>
+<script defer src="runner.js?v=19"></script>
+<!-- arcade-api -->
+<script defer src="app.js?v=21"></script>
+</head>
+<body data-state="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="small" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="deck" viewBox="0 0 24 24"><path d="M6 20 2 6l4-1"/><rect x="8" y="3" width="13" height="18" rx="2"/><path d="m14.5 8 1 3 2.5 1-2.5 1-1 3-1-3-2.5-1 2.5-1z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 5v15h16V5l-2-2H4zM8 20v-7h8v7M8 3v5h7V3"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-11-14v6m-3-3h6"/></symbol>
+</defs></svg>
+<main id="app">
+  <div id="hall">
+    <div id="world">
+      <img id="plate" src="assets/studio.webp?v=13" alt="Игровой зал с тёплыми светильниками, синим, розовым и оранжевым автоматами" draggable="false">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="lights" aria-hidden="true"></div>
+      <svg id="hotspots" viewBox="0 0 1672 941" aria-label="Три игровых автомата" role="group">
+        <g role="button" tabindex="0" data-id="0" aria-label="Портфолио"><path d="M194 217L322 203L581 227L605 457L590 735L346 817L225 770Z"/></g>
+        <g role="button" tabindex="0" data-id="1" aria-label="Гача с игрушками"><path d="M783 347L863 261L910 261L981 331L983 347L979 700L785 695Z"/></g>
+        <g role="button" tabindex="0" data-id="2" aria-label="Обо мне"><path d="M1059 451L1080 232L1333 212L1440 225L1413 740L1312 784L1072 715Z"/></g>
+      </svg>
+      <div id="tooltip" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div id="shade"></div>
+  <header>
+    <div class="controls">
+      <nav id="language" aria-label="Язык">
+        <a href="?lang=ru" lang="ru" hreflang="ru" aria-label="Русский">RU</a>
+        <a href="?lang=en" lang="en" hreflang="en" aria-label="English">EN</a>
+      </nav>
+      <button id="sound" class="circle" aria-label="Включить звук"><svg><use href="#mute"/></svg></button>
+      <button id="fullscreen" class="circle" aria-label="На весь экран"><svg><use href="#full"/></svg></button>
+    </div>
+  </header>
+  <section class="screen" id="work" hidden aria-label="Портфолио">
+    <div class="glass">
+      <div class="screenHead"><h2>Портфолио</h2><nav id="filters" aria-label="Разделы портфолио"></nav></div>
+      <div id="grid"></div>
+    </div>
+  </section>
+  <section class="screen" id="about" hidden aria-label="Полина Загоскина">
+   <div class="glass">
+    <div class="duo">
+      <div class="playSide">
+        <div id="dollStage"><div id="player"><img src="assets/avatar.webp?v=13" alt=""><canvas id="doll" role="img" aria-label="3D-фигурка Полины. Потяните, чтобы повернуть." tabindex="0"></canvas></div></div>
+        <button id="playRun" class="primary"><svg viewBox="0 0 24 24"><path d="M5 4L20 12L5 20Z" fill="currentColor"/></svg>Начать игру</button>
+      </div>
+      <article id="info" aria-label="Карточка Полины Загоскиной">
+        <div class="foil" id="authorFoil"><img id="authorCard" width="1080" height="1512" alt="Полина Загоскина, дизайнерка и классная девчонка"></div>
+        <div class="authorActions">
+          <button id="readBio" aria-haspopup="dialog">Подробнее</button>
+          <a id="savePolina" download="Полина Загоскина.png" title="Сохранить карточку в PNG"><svg><use href="#save"/></svg>Сохранить</a>
+        </div>
+      </article>
+    </div>
+   </div>
+  </section>
+  <section id="run" hidden aria-label="Прыжки за Полину">
+    <div id="track">
+      <canvas id="city" role="img" aria-label="Перепрыгивайте препятствия и собирайте звёзды"></canvas>
+      <div id="runScore"><span id="distance"></span><span id="gold"></span></div>
+      <button id="hold" aria-label="Пауза">Ⅱ</button>
+      <div id="round" hidden>
+        <h2></h2>
+        <dl id="runStats">
+          <div><dt>Пробежала</dt><dd id="metres"></dd></div>
+          <div><dt>Звёзды</dt><dd id="picked"></dd></div>
+          <div><dt>Очки</dt><dd id="score"></dd></div>
+          <div><dt>Рекорд</dt><dd id="record"></dd></div>
+        </dl>
+        <p id="rules">1 м = 1 очко  ·  ★ = 10 очков</p>
+        <button id="resume" class="primary"></button>
+        <button id="bioReturn">Назад</button>
+      </div>
+      <button id="jump" aria-label="Прыгнуть" aria-describedby="runHelp"></button>
+    </div>
+    <div id="runHelp">Прыжок — пробел, ↑ или касание</div>
+  </section>
+  <section id="gacha" hidden aria-label="Автомат с игрушками">
+    <div id="cabinet">
+      <div class="lightbox"><span>✦</span> ГАЧА <span>✦</span></div>
+      <div class="tank"><div id="capsules"></div></div>
+      <div class="chassis">
+        <div class="coins"><i></i></div>
+        <div class="gear"><button id="handle" aria-label="Повернуть ручку и получить игрушку"><span></span></button></div>
+        <div class="sticker">★</div>
+        <div class="hatch"></div>
+      </div>
+    </div>
+    <p id="spinHint" aria-live="polite"></p>
+  </section>
+  <footer>
+    <button class="pill" id="album"><svg><use href="#deck"/></svg><strong id="amount">0/6</strong></button>
+    <nav id="contacts" aria-label="Контакты Полины"></nav>
+  </footer>
+  <div id="progress"></div>
+  <div id="unveil" aria-hidden="true"><div id="prizeBox"></div></div>
+</main>
+<dialog id="bio" aria-labelledby="bioTitle">
+ <button class="circle close" aria-label="Закрыть описание"><svg><use href="#cross"/></svg></button>
+ <h2 id="bioTitle">Полина Загоскина</h2>
+ <strong>дизайнерка и классная девчонка</strong>
+ <div id="story"></div>
+</dialog>
+<dialog id="detail" aria-label="Просмотр проекта"><button class="circle close" aria-label="Закрыть проект"><svg><use href="#cross"/></svg></button><div id="project"></div></dialog>
+<dialog id="gallery" aria-label="Коллекция карточек"><button class="circle close" aria-label="Закрыть коллекцию"><svg><use href="#cross"/></svg></button><h2>Коллекция <small id="tally"></small></h2><div id="slots"></div><p id="collectInfo"></p></dialog>
+<dialog id="prize" aria-label="Персонаж и карточка"><button class="circle close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+  <div class="reward">
+    <div id="figure"><canvas id="renderToy" role="img" aria-label="Трёхмерная игрушка" tabindex="0"></canvas></div>
+    <div class="foil" id="foil"><img id="card" width="1080" height="1512" alt=""></div>
+  </div>
+  <div class="actions"><a id="download" class="primary" download><svg><use href="#save"/></svg>Сохранить карточку</a><button id="again" class="pill">Ещё раз</button></div>
+</dialog>
+<dialog id="photo" aria-label="Изображение крупно"><button class="circle close" aria-label="Закрыть изображение"><svg><use href="#cross"/></svg></button><button id="enlarge" aria-label="Изменить масштаб"><img alt=""></button></dialog>
+<noscript>Включите JavaScript для посещения игрового зала. Связаться с Полиной можно по адресу polin.creative@gmail.com.<br>Enable JavaScript to enter the arcade. Email Polina at polin.creative@gmail.com.</noscript>
+</body></html>

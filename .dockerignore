@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!backend/
+!backend/server.py
+!backend/progress.js
+!dist/
+!dist/**
